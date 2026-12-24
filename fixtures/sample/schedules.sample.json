@@ -1,0 +1,28 @@
+[
+  {
+    "id": "SAMPLE-SCHEDULE-001",
+    "feeder_id": "SAMPLE-FEEDER-001",
+    "schedule_type": "SCHEDULED_LOAD_SHEDDING",
+    "weekday": "MONDAY",
+    "start_time": "10:00",
+    "end_time": "11:00",
+    "timezone": "Asia/Karachi",
+    "valid_from": "2026-12-01",
+    "valid_to": "2026-12-31",
+    "is_sample": true,
+    "display_label": "SAMPLE SCHEDULE \u2014 NOT OFFICIAL"
+  },
+  {
+    "id": "SAMPLE-SCHEDULE-002",
+    "feeder_id": "SAMPLE-FEEDER-002",
+    "schedule_type": "PLANNED_MAINTENANCE",
+    "weekday": "WEDNESDAY",
+    "start_time": "13:00",
+    "end_time": "14:30",
+    "timezone": "Asia/Karachi",
+    "valid_from": "2026-12-01",
+    "valid_to": "2026-12-31",
+    "is_sample": true,
+    "display_label": "SAMPLE MAINTENANCE \u2014 NOT A REAL SHUTDOWN"
+  }
+]

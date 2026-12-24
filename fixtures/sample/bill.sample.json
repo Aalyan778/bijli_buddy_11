@@ -1,0 +1,40 @@
+{
+  "id": "SAMPLE-BILL-001",
+  "is_sample": true,
+  "display_label": "SAMPLE BILL \u2014 NOT A REAL CUSTOMER BILL",
+  "utility_name": "Sample Electric Utility",
+  "reference_number_masked": "0000-XXXX-XXXX",
+  "billing_month": "2026-11",
+  "issue_date": "2026-11-18",
+  "due_date": "2026-12-02",
+  "tariff_category": "DEMO_ONLY",
+  "sanctioned_load_kw": 2,
+  "previous_reading": 12000,
+  "present_reading": 12250,
+  "units_billed": 250,
+  "line_items": [
+    {
+      "code": "ENERGY",
+      "amount_pkr": 5000
+    },
+    {
+      "code": "FCA",
+      "amount_pkr": 250
+    },
+    {
+      "code": "QTA",
+      "amount_pkr": 100
+    },
+    {
+      "code": "DUTY",
+      "amount_pkr": 50
+    },
+    {
+      "code": "TAX",
+      "amount_pkr": 900
+    }
+  ],
+  "billed_total_pkr": 6300,
+  "source_type": "SAMPLE_SYNTHETIC",
+  "notes": "All amounts invented for test UI only."
+}

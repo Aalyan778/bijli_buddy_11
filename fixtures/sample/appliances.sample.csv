@@ -1,0 +1,9 @@
+id,appliance,category,illustrative_watts,min_watts,max_watts,source_type,notes,is_sample
+AP-S-001,Conventional ceiling fan,ventilation,80,50,100,GENERIC_ESTIMATE,Use nameplate/model where available,True
+AP-S-002,BLDC ceiling fan,ventilation,35,20,45,GENERIC_ESTIMATE,Use exact model label,True
+AP-S-003,LED bulb,lighting,12,5,20,GENERIC_ESTIMATE,Efficiency should also use lumens/watt,True
+AP-S-004,Electric iron,laundry,1000,700,1500,GENERIC_ESTIMATE,Heating element cycles,True
+AP-S-005,Microwave,kitchen,1200,800,1800,GENERIC_ESTIMATE,Input power differs from cooking output,True
+AP-S-006,Water pump 1 HP,water,750,500,1100,GENERIC_ESTIMATE,Motor input varies,True
+AP-S-007,Refrigerator,cooling,150,60,300,GENERIC_ESTIMATE,Prefer annual kWh label or measured energy,True
+AP-S-008,Inverter split AC placeholder,cooling,1100,400,1800,GENERIC_ESTIMATE,Highly variable; exact model required,True

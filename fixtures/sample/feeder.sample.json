@@ -1,0 +1,26 @@
+[
+  {
+    "id": "SAMPLE-FEEDER-001",
+    "utility_code": "KE",
+    "city": "Karachi",
+    "area_name": "Demo Area North",
+    "feeder_name": "DEMO-FEEDER-A",
+    "pmt_name": "DEMO-PMT-01",
+    "source_type": "SAMPLE_SYNTHETIC",
+    "verification_status": "SAMPLE",
+    "is_sample": true,
+    "display_label": "SAMPLE DATA \u2014 NOT A REAL FEEDER"
+  },
+  {
+    "id": "SAMPLE-FEEDER-002",
+    "utility_code": "KE",
+    "city": "Karachi",
+    "area_name": "Demo Area South",
+    "feeder_name": "DEMO-FEEDER-B",
+    "pmt_name": "DEMO-PMT-02",
+    "source_type": "SAMPLE_SYNTHETIC",
+    "verification_status": "SAMPLE",
+    "is_sample": true,
+    "display_label": "SAMPLE DATA \u2014 NOT A REAL FEEDER"
+  }
+]

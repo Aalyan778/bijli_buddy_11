@@ -1,0 +1,17 @@
+{
+  "name": "bijli-buddy",
+  "version": "0.1.0",
+  "description": "Household electricity intelligence, planning, and bill analysis assistant (Karachi-first, utility-generic).",
+  "type": "module",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "test": "node --test tests/*.test.js"
+  },
+  "dependencies": {
+    "@google-cloud/firestore": "^9.4.1"
+  }
+}

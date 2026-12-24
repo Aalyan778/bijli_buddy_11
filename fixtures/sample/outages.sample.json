@@ -1,0 +1,13 @@
+[
+  {
+    "id": "SAMPLE-OUTAGE-001",
+    "area_name": "Demo Area North",
+    "feeder_name": "DEMO-FEEDER-A",
+    "started_at": "2026-12-25T11:15:00+05:00",
+    "restored_at": "2026-12-25T12:00:00+05:00",
+    "report_type": "COMMUNITY_REPORTED",
+    "confirmation_count": 3,
+    "is_sample": true,
+    "display_label": "SYNTHETIC DEMO EVENT"
+  }
+]

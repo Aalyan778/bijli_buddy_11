@@ -1,0 +1,8 @@
+provider,service,initial_status,fallback,is_live
+KELECTRIC,FEEDER_SCHEDULE,API_NOT_AVAILABLE,Manual feeder and schedule entry; official KE link,False
+KELECTRIC,LIVE_OUTAGE,API_NOT_AVAILABLE,Community reports clearly labelled,False
+PITC_CCMS,BILL_LOOKUP,ACCESS_NOT_CONFIGURED,Manual bill upload; DISCO-specific adapter,False
+NEPRA,TARIFF_DOCUMENTS,MANUAL_FALLBACK,Admin reviewed official documents,False
+NEECA,APPLIANCE_DATA,MANUAL_FALLBACK,Manufacturer specs and generic estimates,False
+GEMINI,BILL_EXTRACTION,ACCESS_NOT_CONFIGURED,Manual bill entry,False
+WEATHER,FORECAST,ACCESS_NOT_CONFIGURED,Omit weather widget,False

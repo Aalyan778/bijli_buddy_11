@@ -1,0 +1,882 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bijli Buddy — Understand your electricity. Plan your power.</title>
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+  <div id="demoBanner" class="banner banner-sample" hidden>
+    <strong>SAMPLE / DEMO MODE:</strong> Synthetic demonstration fixtures are enabled. Never use sample tariffs or sample schedules for real household bills.
+  </div>
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">⚡</span>
+      <div>
+        <h1 class="brand-title">Bijli Buddy</h1>
+        <p class="brand-subtitle">Karachi-first household electricity assistant</p>
+      </div>
+    </div>
+    <div class="topbar-status">
+      <span class="status-pill" id="healthStatus" aria-live="polite">Checking server…</span>
+      <span class="status-pill status-pill-neutral" id="authStatus">Guest Preview</span>
+    </div>
+  </header>
+
+  <div class="layout">
+    <nav class="sidebar" aria-label="Main navigation">
+      <a href="#home" class="nav-link active" data-view="home" aria-current="page">Home</a>
+      <a href="#onboarding" class="nav-link" data-view="onboarding">Household Setup</a>
+      <a href="#power-planner" class="nav-link" data-view="power-planner">Power Planner</a>
+      <a href="#bill-detective" class="nav-link" data-view="bill-detective">Bill Detective</a>
+      <a href="#energy-simulator" class="nav-link" data-view="energy-simulator">Energy Simulator</a>
+      <a href="#backup-planner" class="nav-link" data-view="backup-planner">Backup Planner</a>
+      <a href="#energy-score" class="nav-link" data-view="energy-score">Energy Score</a>
+      <a href="#admin" class="nav-link" data-view="admin">Admin Governance</a>
+      <a href="#methodology" class="nav-link" data-view="methodology">Methodology</a>
+      <a href="#privacy" class="nav-link" data-view="privacy">Privacy &amp; Terms</a>
+    </nav>
+
+    <main class="main-content">
+      <!-- HOME / DASHBOARD VIEW -->
+      <section id="view-home" class="view-section">
+        <div class="hero-card">
+          <div class="hero-header">
+            <div>
+              <h2>Understand your electricity. Plan your power. Reduce avoidable costs.</h2>
+              <p class="muted">
+                Independent household planning tool for Karachi (K-Electric aware, utility-generic).
+                Not affiliated with K-Electric, NEPRA, PITC, or any government body.
+              </p>
+            </div>
+            <button type="button" class="btn btn-primary" id="startOnboardingBtn">Set Up My Household</button>
+          </div>
+          <div id="householdSummaryBanner" class="household-summary" hidden></div>
+        </div>
+
+        <section class="grid" aria-label="Dashboard overview">
+          <article class="card">
+            <h3>Next Known Power Event</h3>
+            <p class="muted" id="dashboardPowerSummary">K-Electric live schedule API is unavailable (`API_NOT_AVAILABLE`). Add your feeder schedule manually in Power Planner.</p>
+            <a href="https://ke.com.pk/load-shed-schedule/" target="_blank" rel="noopener noreferrer" class="text-link">Check official KE schedule page ↗</a>
+          </article>
+
+          <article class="card">
+            <h3>Monthly Estimated Units</h3>
+            <p class="muted" id="dashboardUnitsSummary">No appliances added yet. Use Energy Simulator to estimate your monthly kWh.</p>
+            <span class="badge badge-neutral" id="dashboardUnitsBadge">Estimate Only</span>
+          </article>
+
+          <article class="card">
+            <h3>Recent Bill Summary</h3>
+            <p class="muted" id="dashboardBillSummary">No bills analysed yet. Upload a bill or enter fields manually in Bill Detective.</p>
+            <span class="badge badge-neutral" id="dashboardBillBadge">Empty State</span>
+          </article>
+
+          <article class="card">
+            <h3>UPS Runtime Estimate</h3>
+            <p class="muted" id="dashboardUpsSummary">Configure battery specs &amp; essential loads in Backup Planner for realistic runtime ranges.</p>
+            <span class="badge badge-neutral" id="dashboardUpsBadge">Empty State</span>
+          </article>
+        </section>
+
+        <section class="card" aria-labelledby="integrationsHeading">
+          <div class="card-header">
+            <h3 id="integrationsHeading">External Data &amp; Integration Status</h3>
+            <span class="muted">Honest live-source availability (no fabricated feeds)</span>
+          </div>
+          <div id="integrationsList" class="integrations-list">
+            <p class="muted">Loading integration statuses…</p>
+          </div>
+        </section>
+
+        <section class="card" aria-labelledby="sourcesHeading">
+          <div class="card-header">
+            <h3 id="sourcesHeading">Verified Public Research Sources</h3>
+            <span class="muted">Baseline: 25 Dec 2026</span>
+          </div>
+          <div id="researchFactsList" class="integrations-list">
+            <p class="muted">Loading verified sources…</p>
+          </div>
+        </section>
+      </section>
+
+      <!-- ONBOARDING WIZARD VIEW -->
+      <section id="view-onboarding" class="view-section" hidden>
+        <div class="card">
+          <div class="card-header">
+            <h2>Household Onboarding</h2>
+            <span class="badge badge-neutral" id="onboardingStepLabel">Step 1 of 3</span>
+          </div>
+          <p class="muted">Set up your household profile in under a minute. Optional fields can be skipped.</p>
+
+          <form id="onboardingForm" novalidate>
+            <!-- Step 1: Disclaimer & Utility -->
+            <div class="onboarding-step" data-step="1">
+              <div class="notice-box">
+                <strong>Independent Service Notice:</strong> Bijli Buddy is an independent planning assistant. It is not affiliated with K-Electric, NEPRA, PITC, or any government agency, and does not guarantee outage restoration times or bill amounts.
+              </div>
+
+              <div class="form-group">
+                <label for="householdName">Household Name</label>
+                <input type="text" id="householdName" name="householdName" placeholder="e.g., Clifton Home" maxlength="80" required>
+              </div>
+
+              <div class="form-group">
+                <label for="utilityCode">Electricity Utility</label>
+                <select id="utilityCode" name="utilityCode">
+                  <option value="KE" selected>K-Electric (KE) — Karachi</option>
+                  <option value="OTHER_DISCO">Other DISCO (Generic / Manual Mode)</option>
+                </select>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="cityInput">City</label>
+                  <input type="text" id="cityInput" name="city" value="Karachi" maxlength="60" required>
+                </div>
+                <div class="form-group">
+                  <label for="areaInput">Area / Locality</label>
+                  <input type="text" id="areaInput" name="areaName" placeholder="e.g., Gulshan-e-Iqbal Block 13D" maxlength="100">
+                </div>
+              </div>
+            </div>
+
+            <!-- Step 2: Optional Feeder & Preferences -->
+            <div class="onboarding-step" data-step="2" hidden>
+              <div class="form-group">
+                <label for="feederInput">Feeder Name (Optional — No KE Account Number Required)</label>
+                <input type="text" id="feederInput" name="feederNameUserText" placeholder="e.g., FDR-CLIFTON-01" maxlength="100">
+                <small class="help-text">
+                  You can find your feeder name on your electricity bill, in the KE Live app (Power tab), or by calling 118. We never force your 13-digit KE account number.
+                </small>
+              </div>
+
+              <div class="form-group">
+                <label for="meteringSelect">Metering Type (Optional)</label>
+                <select id="meteringSelect" name="meteringType">
+                  <option value="">Not sure yet</option>
+                  <option value="NON_TOU">Standard Residential (Non-ToU)</option>
+                  <option value="TOU">Time-of-Use (ToU / Peak-Off-Peak)</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Step 3: Appliances & Notifications (Skip Allowed) -->
+            <div class="onboarding-step" data-step="3" hidden>
+              <div class="notice-box">
+                <strong>Appliance Setup (Optional):</strong> Full appliance simulation launches in Phase 4. You can skip this step now and add appliances later.
+              </div>
+
+              <div class="form-group checkbox-group">
+                <input type="checkbox" id="reminderOptIn" name="reminderOptIn">
+                <label for="reminderOptIn">
+                  Opt in to power-schedule reminders (Asia/Karachi timezone, only when verified/user-entered schedules exist).
+                </label>
+              </div>
+
+              <div id="onboardingError" class="error-text" role="alert" hidden></div>
+            </div>
+
+            <div class="wizard-actions">
+              <button type="button" class="btn btn-secondary" id="prevStepBtn" hidden>Back</button>
+              <button type="button" class="btn btn-secondary" id="skipOnboardingBtn">Skip for now</button>
+              <button type="button" class="btn btn-primary" id="nextStepBtn">Next</button>
+              <button type="submit" class="btn btn-primary" id="saveOnboardingBtn" hidden>Save Household Profile</button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- MODULE PLACEHOLDERS (PHASES 4–7) -->
+      <section id="view-power-planner" class="view-section" hidden>
+        <div class="card">
+          <div class="card-header">
+            <h2>Power Planner (Asia/Karachi)</h2>
+            <span class="badge badge-warn" id="powerProviderBadge">API_NOT_AVAILABLE</span>
+          </div>
+          <p class="muted" id="powerProviderMessage">
+            Schedule unavailable from live API — check the official K-Electric page or enter your feeder schedule manually.
+          </p>
+          <div class="wizard-actions">
+            <a href="https://ke.com.pk/load-shed-schedule/" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">Official KE Schedule Lookup ↗</a>
+            <a href="https://ke.com.pk/faqs/" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">KE Channels &amp; 118 FAQ ↗</a>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3>Add Manual Schedule (Fallback)</h3>
+            <span class="badge badge-neutral">USER_ENTERED</span>
+          </div>
+          <form id="powerScheduleForm" novalidate>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="powerFeeder">Feeder Name</label>
+                <input type="text" id="powerFeeder" placeholder="e.g., FDR-CLIFTON-01" maxlength="100">
+              </div>
+              <div class="form-group">
+                <label for="powerArea">Area / Locality</label>
+                <input type="text" id="powerArea" placeholder="e.g., Clifton Block 5" maxlength="100">
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="powerType">Event Type</label>
+                <select id="powerType">
+                  <option value="SCHEDULED_LOAD_SHEDDING">Scheduled Load-Shedding</option>
+                  <option value="PLANNED_MAINTENANCE">Planned Maintenance</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="powerWeekday">Recurring Weekday (or leave blank for Date)</label>
+                <select id="powerWeekday">
+                  <option value="MONDAY">Monday</option>
+                  <option value="TUESDAY">Tuesday</option>
+                  <option value="WEDNESDAY">Wednesday</option>
+                  <option value="THURSDAY">Thursday</option>
+                  <option value="FRIDAY">Friday</option>
+                  <option value="SATURDAY">Saturday</option>
+                  <option value="SUNDAY">Sunday</option>
+                  <option value="">Use Specific Date Instead</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="powerStart">Start Time (PKT)</label>
+                <input type="text" id="powerStart" value="10:00" placeholder="HH:MM (24h)" required>
+              </div>
+              <div class="form-group">
+                <label for="powerEnd">End Time (PKT)</label>
+                <input type="text" id="powerEnd" value="11:30" placeholder="HH:MM (24h)" required>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="powerEventDate">Specific Date (if not recurring)</label>
+                <input type="text" id="powerEventDate" placeholder="YYYY-MM-DD">
+              </div>
+              <div class="form-group">
+                <label for="powerValidTo">Valid Until (YYYY-MM-DD, Optional)</label>
+                <input type="text" id="powerValidTo" placeholder="YYYY-MM-DD">
+              </div>
+            </div>
+
+            <div id="powerError" class="error-text" role="alert" hidden></div>
+
+            <div class="wizard-actions">
+              <button type="button" class="btn btn-secondary" id="powerReminderBtn">Check / Enable Browser Reminder</button>
+              <button type="submit" class="btn btn-primary">Save Manual Schedule</button>
+            </div>
+            <small class="help-text" id="powerReminderStatus">Reminder status: checking browser support…</small>
+          </form>
+        </div>
+
+        <div class="card">
+          <h3>Scheduled Load-Shedding</h3>
+          <div id="powerLoadSheddingList" class="integrations-list"></div>
+        </div>
+
+        <div class="card">
+          <h3>Planned Maintenance</h3>
+          <div id="powerMaintenanceList" class="integrations-list"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3>Unplanned Outages</h3>
+            <span class="badge badge-neutral">API_NOT_AVAILABLE</span>
+          </div>
+          <div id="powerOutagesList" class="integrations-list"></div>
+        </div>
+      </section>
+
+      <section id="view-bill-detective" class="view-section" hidden>
+        <div class="card">
+          <div class="card-header">
+            <h2>Bill Detective</h2>
+            <span class="badge badge-neutral">In-Memory Extraction • Zero File Retention</span>
+          </div>
+          <p class="muted">
+            Upload a bill image or PDF (JPG, PNG, PDF up to 4 MB) for server-side Gemini extraction, or enter your bill fields manually. Original files are discarded immediately after extraction.
+          </p>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="billFileInput">Bill File (JPG / PNG / PDF)</label>
+              <input type="file" id="billFileInput" accept=".jpg,.jpeg,.png,.pdf,image/jpeg,image/png,application/pdf">
+            </div>
+            <div class="form-group" style="justify-content: flex-end;">
+              <button type="button" class="btn btn-secondary" id="billExtractBtn">Extract Fields with Gemini</button>
+            </div>
+          </div>
+          <div id="billExtractStatus" class="notice-box" hidden></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3>Review, Correct &amp; Confirm Bill Fields</h3>
+            <span class="badge badge-warn" id="billReviewBadge">Human Confirmation Required</span>
+          </div>
+
+          <form id="billConfirmForm" novalidate>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="billMonth">Billing Month (YYYY-MM)</label>
+                <input type="text" id="billMonth" placeholder="2026-12">
+              </div>
+              <div class="form-group">
+                <label for="billRef">Reference # (Auto-Masked)</label>
+                <input type="text" id="billRef" placeholder="e.g., 4000-XXXX-XXXX">
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="billCategory">Tariff Category</label>
+                <input type="text" id="billCategory" placeholder="e.g., A-1R Residential">
+              </div>
+              <div class="form-group">
+                <label for="billLoad">Sanctioned Load (kW)</label>
+                <input type="number" id="billLoad" min="0" step="0.1" placeholder="e.g., 2">
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="billPrevReading">Previous Reading</label>
+                <input type="number" id="billPrevReading" min="0" step="1">
+              </div>
+              <div class="form-group">
+                <label for="billPresReading">Present Reading</label>
+                <input type="number" id="billPresReading" min="0" step="1">
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="billUnits">Units Billed (kWh)</label>
+                <input type="number" id="billUnits" min="0" step="1">
+              </div>
+              <div class="form-group">
+                <label for="billTotalDue">Total Payable (PKR)</label>
+                <input type="number" id="billTotalDue" min="0" step="0.01">
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="billEnergyCharge">Energy Charge Line Item (PKR)</label>
+                <input type="number" id="billEnergyCharge" min="0" step="0.01" placeholder="Optional">
+              </div>
+              <div class="form-group">
+                <label for="billTaxes">Taxes &amp; Adjustments Sum (PKR)</label>
+                <input type="number" id="billTaxes" min="0" step="0.01" placeholder="Optional">
+              </div>
+            </div>
+
+            <div class="form-group checkbox-group">
+              <input type="checkbox" id="billUserConfirmed" required>
+              <label for="billUserConfirmed">
+                I have reviewed and confirmed that these extracted or manually entered bill values are accurate.
+              </label>
+            </div>
+
+            <div id="billError" class="error-text" role="alert" hidden></div>
+
+            <div class="wizard-actions">
+              <button type="submit" class="btn btn-primary">Confirm &amp; Reconcile Bill</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card" id="billReconcileCard" hidden>
+          <div class="card-header">
+            <h3>Deterministic Bill Reconciliation</h3>
+            <span class="badge badge-neutral" id="billReconcileStatus">RECONCILED</span>
+          </div>
+          <div id="billFindingsList" class="integrations-list"></div>
+          <p class="help-text" id="billReconcileDisclaimer"></p>
+        </div>
+      </section>
+
+      <section id="view-energy-simulator" class="view-section" hidden>
+        <div class="card">
+          <div class="card-header">
+            <h2>Energy Simulator</h2>
+            <span class="badge badge-warn">Estimate — Not Actual Meter Reading</span>
+          </div>
+          <p class="muted">
+            Add your household appliances to calculate deterministic daily and monthly kWh consumption, rank top energy users, and see quantified saving opportunities.
+          </p>
+
+          <form id="simulatorForm" novalidate>
+            <div class="form-group">
+              <label for="simPreset">Quick-Fill from Illustrative Presets (Optional)</label>
+              <select id="simPreset">
+                <option value="">— Custom appliance —</option>
+              </select>
+              <small class="help-text" id="simPresetNote">Generic wattages are illustrative estimates; prefer your appliance nameplate or NEECA label.</small>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="simName">Appliance Name</label>
+                <input type="text" id="simName" placeholder="e.g., Ceiling Fan" maxlength="80" required>
+              </div>
+              <div class="form-group">
+                <label for="simCategory">Category</label>
+                <select id="simCategory">
+                  <option value="ventilation">Ventilation (Fans)</option>
+                  <option value="cooling">Cooling (AC / Fridge)</option>
+                  <option value="lighting">Lighting</option>
+                  <option value="laundry">Laundry (Iron)</option>
+                  <option value="kitchen">Kitchen</option>
+                  <option value="water">Water Pump</option>
+                  <option value="general" selected>General</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="simWatts">Wattage (Watts)</label>
+                <input type="number" id="simWatts" min="1" max="25000" step="1" placeholder="e.g., 80" required>
+              </div>
+              <div class="form-group">
+                <label for="simQuantity">Quantity</label>
+                <input type="number" id="simQuantity" min="1" max="100" step="1" value="1" required>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="simHours">Daily Usage (Hours / Day)</label>
+                <input type="number" id="simHours" min="0" max="24" step="0.25" value="8" required>
+              </div>
+              <div class="form-group">
+                <label for="simDays">Days / Month</label>
+                <input type="number" id="simDays" min="1" max="31" step="1" value="30" required>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="simAnnualKwh">OR Labelled Annual kWh (Optional — for cycling appliances like refrigerators)</label>
+              <input type="number" id="simAnnualKwh" min="0" max="50000" step="1" placeholder="Leave blank to use Watts × Hours">
+            </div>
+
+            <div id="simError" class="error-text" role="alert" hidden></div>
+
+            <div class="wizard-actions">
+              <button type="button" class="btn btn-secondary" id="simClearBtn">Clear All</button>
+              <button type="submit" class="btn btn-primary">Add Appliance &amp; Calculate</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card" id="simResultsCard" hidden>
+          <div class="card-header">
+            <h3>Estimated Consumption Summary</h3>
+            <span class="badge badge-warn">Not Actual Meter Reading</span>
+          </div>
+
+          <div class="grid">
+            <div class="metric-box">
+              <span class="muted">Estimated Daily Total</span>
+              <strong class="metric-value" id="simTotalDaily">0 kWh</strong>
+            </div>
+            <div class="metric-box">
+              <span class="muted">Estimated Monthly Total</span>
+              <strong class="metric-value" id="simTotalMonthly">0 kWh</strong>
+            </div>
+            <div class="metric-box">
+              <span class="muted">Estimated PKR Bill Impact</span>
+              <strong class="metric-value muted" id="simCostStatus">Unavailable</strong>
+            </div>
+          </div>
+
+          <p class="help-text" id="simTariffNotice"></p>
+
+          <h4>Ranked Appliances (Highest Consumption First)</h4>
+          <div id="simRankedList" class="integrations-list"></div>
+
+          <h4>Quantified Energy-Saving Recommendations</h4>
+          <div id="simRecommendationsList" class="integrations-list"></div>
+        </div>
+      </section>
+
+      <section id="view-backup-planner" class="view-section" hidden>
+        <div class="card">
+          <div class="card-header">
+            <h2>UPS &amp; Battery Intelligence</h2>
+            <span class="badge badge-warn">Estimate Range — Not Guaranteed</span>
+          </div>
+          <p class="muted">
+            Calculate realistic backup runtime ranges using battery chemistry, capacity, usable depth of discharge (DoD), inverter efficiency, and prioritized loads.
+          </p>
+
+          <form id="backupForm" novalidate>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="upsChemistry">Battery Chemistry</label>
+                <select id="upsChemistry">
+                  <option value="TUBULAR" selected>Tall Tubular Lead-Acid</option>
+                  <option value="LEAD_ACID">Flooded Lead-Acid</option>
+                  <option value="AGM">AGM / Gel</option>
+                  <option value="LFP">Lithium Iron Phosphate (LiFePO4)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="upsCount">Number of Batteries</label>
+                <input type="number" id="upsCount" min="1" max="16" step="1" value="1" required>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="upsVoltage">Nominal Voltage per Battery (V)</label>
+                <input type="number" id="upsVoltage" min="1" max="120" step="1" value="12" required>
+              </div>
+              <div class="form-group">
+                <label for="upsAh">Capacity (Ah)</label>
+                <input type="number" id="upsAh" min="1" max="2000" step="1" value="150" required>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="upsInverterWatts">Inverter Continuous Rating (W, Optional)</label>
+                <input type="number" id="upsInverterWatts" min="1" max="50000" step="10" value="1000">
+              </div>
+              <div class="form-group">
+                <label for="upsSurgeWatts">Inverter Surge Rating (W, Optional)</label>
+                <input type="number" id="upsSurgeWatts" min="1" max="100000" step="10" placeholder="e.g., 2000">
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="upsHealth">Battery Health Factor (0.1–1.0, Optional)</label>
+                <input type="number" id="upsHealth" min="0.1" max="1" step="0.05" placeholder="Leave blank for chemistry range">
+              </div>
+              <div class="form-group">
+                <label for="upsEfficiency">Inverter Efficiency (0.5–0.99, Optional)</label>
+                <input type="number" id="upsEfficiency" min="0.5" max="0.99" step="0.01" placeholder="Default 0.80–0.88">
+              </div>
+            </div>
+
+            <h4>Add Connected Load</h4>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="upsLoadName">Load Name</label>
+                <input type="text" id="upsLoadName" placeholder="e.g., Wi-Fi Router + 2 LEDs">
+              </div>
+              <div class="form-group">
+                <label for="upsLoadWatts">Watts (W)</label>
+                <input type="number" id="upsLoadWatts" min="1" max="25000" value="80">
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="upsLoadQty">Quantity</label>
+                <input type="number" id="upsLoadQty" min="1" max="100" value="1">
+              </div>
+              <div class="form-group">
+                <label for="upsLoadPriority">Priority</label>
+                <select id="upsLoadPriority">
+                  <option value="CRITICAL" selected>Critical (Wi-Fi / Medical / Security)</option>
+                  <option value="ESSENTIAL">Essential (Fans / Lights)</option>
+                  <option value="OPTIONAL">Optional (TV / Extra)</option>
+                </select>
+              </div>
+            </div>
+
+            <div id="upsError" class="error-text" role="alert" hidden></div>
+
+            <div class="wizard-actions">
+              <button type="button" class="btn btn-secondary" id="upsAddLoadBtn">Add Load to List</button>
+              <button type="button" class="btn btn-secondary" id="upsClearLoadsBtn">Clear Loads</button>
+              <button type="submit" class="btn btn-primary">Estimate Backup Runtime</button>
+            </div>
+          </form>
+
+          <div id="upsLoadList" class="integrations-list" style="margin-top: 1rem;"></div>
+        </div>
+
+        <div class="card" id="upsResultsCard" hidden>
+          <div class="card-header">
+            <h3>Backup Runtime Estimate</h3>
+            <span class="badge badge-warn">Not Guaranteed</span>
+          </div>
+          <div class="grid">
+            <div class="metric-box">
+              <span class="muted">Nominal / Usable AC Energy</span>
+              <strong class="metric-value" id="upsEnergySummary">0 Wh</strong>
+            </div>
+            <div class="metric-box">
+              <span class="muted">All Connected Loads</span>
+              <strong class="metric-value" id="upsAllRuntime">—</strong>
+            </div>
+            <div class="metric-box">
+              <span class="muted">Critical Loads Only</span>
+              <strong class="metric-value" id="upsCriticalRuntime">—</strong>
+            </div>
+          </div>
+          <div id="upsWarningsList" class="integrations-list" style="margin-top: 0.75rem;"></div>
+          <p class="help-text" id="upsSafetyNotice"></p>
+        </div>
+      </section>
+
+      <section id="view-energy-score" class="view-section" hidden>
+        <div class="card">
+          <div class="card-header">
+            <h2>Household Energy Score</h2>
+            <span class="badge badge-neutral">Self-Comparison Only • Not Official Rating</span>
+          </div>
+          <p class="muted">
+            Transparent 0–100 progress indicator comparing your household against its own baseline, data completeness, appliance efficiency evidence, and completed actions.
+          </p>
+
+          <form id="scoreForm" novalidate>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="scoreAppliances">Total Appliances Tracked</label>
+                <input type="number" id="scoreAppliances" min="0" max="500" value="0">
+              </div>
+              <div class="form-group">
+                <label for="scoreEfficient">High-Efficiency / Labelled Appliances</label>
+                <input type="number" id="scoreEfficient" min="0" max="500" value="0">
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="scoreLatestUnits">Latest Bill Units (kWh, Optional)</label>
+                <input type="number" id="scoreLatestUnits" min="0" step="1" placeholder="e.g., 240">
+              </div>
+              <div class="form-group">
+                <label for="scorePrevUnits">Previous Bill Units (kWh, Optional)</label>
+                <input type="number" id="scorePrevUnits" min="0" step="1" placeholder="e.g., 280">
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="scoreActionsDone">Completed Saving Actions</label>
+                <input type="number" id="scoreActionsDone" min="0" max="100" value="0">
+              </div>
+              <div class="form-group">
+                <label for="scoreActionsTotal">Total Planned Saving Actions</label>
+                <input type="number" id="scoreActionsTotal" min="0" max="100" value="0">
+              </div>
+            </div>
+
+            <div id="scoreError" class="error-text" role="alert" hidden></div>
+
+            <div class="wizard-actions">
+              <button type="submit" class="btn btn-primary">Calculate My Energy Score</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card" id="scoreResultsCard" hidden>
+          <div class="card-header">
+            <h3>Score Breakdown</h3>
+            <span class="badge badge-neutral" id="scoreGradeBadge">0 / 100</span>
+          </div>
+          <div id="scoreDimensionsList" class="integrations-list"></div>
+          <p class="help-text" id="scoreDisclaimer"></p>
+        </div>
+      </section>
+
+      <!-- ADMIN GOVERNANCE VIEW -->
+      <section id="view-admin" class="view-section" hidden>
+        <div class="card">
+          <div class="card-header">
+            <h2>Admin Governance &amp; Tariff/Source Control</h2>
+            <span class="badge badge-warn">RBAC Enforced on Backend</span>
+          </div>
+          <p class="muted">
+            Sign in with your Firebase account to manage official data sources, immutable tariff versions, and audit logs. Permissions are enforced server-side.
+          </p>
+
+          <form id="adminAuthForm" novalidate>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="adminEmail">Firebase Email (if Web API Key configured)</label>
+                <input type="email" id="adminEmail" placeholder="admin@example.com" autocomplete="username">
+              </div>
+              <div class="form-group">
+                <label for="adminPassword">Password</label>
+                <input type="password" id="adminPassword" placeholder="Password" autocomplete="current-password">
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="adminIdTokenInput">OR Paste Firebase ID Token (Session Only)</label>
+              <input type="text" id="adminIdTokenInput" placeholder="eyJhbGciOiJSUzI1NiIs...">
+            </div>
+            <div id="adminAuthStatus" class="notice-box">Not signed in as admin.</div>
+            <div id="adminError" class="error-text" role="alert" hidden></div>
+            <div class="wizard-actions">
+              <button type="button" class="btn btn-secondary" id="adminSignOutBtn" hidden>Sign Out</button>
+              <button type="button" class="btn btn-secondary" id="adminRefreshBtn">Refresh Admin Data</button>
+              <button type="submit" class="btn btn-primary">Sign In / Connect Session</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3>1. Data Sources (Draft &amp; Verification)</h3>
+            <span class="badge badge-neutral">PENDING_REVIEW → VERIFIED</span>
+          </div>
+          <form id="adminSourceForm" novalidate>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="srcAuthority">Authority</label>
+                <input type="text" id="srcAuthority" placeholder="e.g., NEPRA" required>
+              </div>
+              <div class="form-group">
+                <label for="srcType">Source Type</label>
+                <select id="srcType">
+                  <option value="OFFICIAL">OFFICIAL</option>
+                  <option value="OFFICIAL_UTILITY">OFFICIAL_UTILITY</option>
+                  <option value="MANUFACTURER_DATASHEET">MANUFACTURER_DATASHEET</option>
+                  <option value="NEECA_LABEL">NEECA_LABEL</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="srcTitle">Document Title</label>
+                <input type="text" id="srcTitle" placeholder="e.g., SRO 2356(I)/2026">
+              </div>
+              <div class="form-group">
+                <label for="srcUrl">Source URL</label>
+                <input type="text" id="srcUrl" placeholder="https://nepra.org.pk/...">
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="srcValidFrom">Valid From (YYYY-MM-DD)</label>
+                <input type="text" id="srcValidFrom" placeholder="2026-12-01">
+              </div>
+              <div class="form-group">
+                <label for="srcValidTo">Valid To (YYYY-MM-DD)</label>
+                <input type="text" id="srcValidTo" placeholder="2027-02-28">
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="srcConfidence">Confidence (0–1)</label>
+                <input type="number" id="srcConfidence" min="0" max="1" step="0.05" value="0.95">
+              </div>
+              <div class="form-group">
+                <label for="srcReason">Draft Note / Reason</label>
+                <input type="text" id="srcReason" placeholder="Official PDF reviewed">
+              </div>
+            </div>
+            <div class="wizard-actions">
+              <button type="submit" class="btn btn-primary">Create Source Draft</button>
+            </div>
+          </form>
+          <div id="adminSourcesList" class="integrations-list" style="margin-top: 1rem;"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3>2. Immutable Tariff Versions</h3>
+            <span class="badge badge-neutral">DRAFT → APPROVED → SUPERSEDED</span>
+          </div>
+          <form id="adminTariffForm" novalidate>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="tarUtility">Utility Code</label>
+                <input type="text" id="tarUtility" value="KE" required>
+              </div>
+              <div class="form-group">
+                <label for="tarCategory">Consumer Category</label>
+                <input type="text" id="tarCategory" placeholder="e.g., RESIDENTIAL_UNPROTECTED" required>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="tarMetering">Metering Type</label>
+                <select id="tarMetering">
+                  <option value="NON_TOU">NON_TOU</option>
+                  <option value="TOU">TOU</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="tarEffectiveFrom">Effective From (YYYY-MM-DD)</label>
+                <input type="text" id="tarEffectiveFrom" placeholder="2026-12-01" required>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="tarNotificationRef">Notification Reference (SRO)</label>
+                <input type="text" id="tarNotificationRef" placeholder="e.g., SRO-2356-2026" required>
+              </div>
+              <div class="form-group">
+                <label for="tarSourceId">Linked Data Source</label>
+                <select id="tarSourceId" required>
+                  <option value="">— Select a source —</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="tarSlabsJson">Slabs JSON Array</label>
+              <textarea id="tarSlabsJson" rows="3">[{"minUnits":1,"maxUnits":100,"ratePkrPerKwh":18.5,"fixedChargePkr":0}]</textarea>
+            </div>
+            <div class="wizard-actions">
+              <button type="submit" class="btn btn-primary">Create Tariff Draft</button>
+            </div>
+          </form>
+          <div id="adminTariffsList" class="integrations-list" style="margin-top: 1rem;"></div>
+        </div>
+
+        <div class="card">
+          <h3>3. Admin Audit Logs</h3>
+          <div id="adminAuditLogsList" class="integrations-list"></div>
+        </div>
+      </section>
+
+      <!-- METHODOLOGY VIEW -->
+      <section id="view-methodology" class="view-section" hidden>
+        <div class="card">
+          <h2>Methodology &amp; Source Transparency</h2>
+          <ul class="clean-list">
+            <li><strong>Deterministic Calculations:</strong> All kWh, PKR, and battery runtime math uses exact integer/scaled-integer JavaScript functions. AI never calculates your bill.</li>
+            <li><strong>Source Hierarchy:</strong> Official NEPRA/utility notifications rank first, followed by manufacturer/NEECA labels, user-entered data, and clearly labelled synthetic samples.</li>
+            <li><strong>No Fake Live Data:</strong> Where K-Electric or DISCO APIs are unavailable, Bijli Buddy shows <code>API_NOT_AVAILABLE</code> and provides manual workflows.</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- PRIVACY & TERMS VIEW -->
+      <section id="view-privacy" class="view-section" hidden>
+        <div class="card">
+          <h2>Privacy, Security &amp; Terms</h2>
+          <ul class="clean-list">
+            <li><strong>Household Isolation:</strong> Private household records require Firebase Authentication and are isolated per <code>ownerUserId</code> in Cloud Firestore.</li>
+            <li><strong>In-Memory Bill Processing:</strong> Uploaded bill files are processed in memory by Gemini for extraction and discarded after confirmation—no persistent raw bill file storage in MVP.</li>
+            <li><strong>No Data Selling:</strong> We never sell personal bills, account numbers, or household usage routines, and we never train AI models on your bills.</li>
+          </ul>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <footer class="footer">
+    <p>Bijli Buddy • Independent Household Electricity Assistant • Karachi-First MVP</p>
+  </footer>
+
+  <script src="/js/app.js" type="module"></script>
+</body>
+</html>

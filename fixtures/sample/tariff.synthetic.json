@@ -1,0 +1,27 @@
+{
+  "name": "SYNTHETIC TARIFF FIXTURE \u2014 NOT VALID FOR BILL ESTIMATES",
+  "is_sample": true,
+  "source_type": "SAMPLE_SYNTHETIC",
+  "utility_code": "KE",
+  "consumer_category": "DEMO_ONLY",
+  "effective_from": "2026-12-01",
+  "effective_to": "2026-12-31",
+  "slabs": [
+    {
+      "min_units": 1,
+      "max_units": 100,
+      "rate_pkr_per_kwh": 10
+    },
+    {
+      "min_units": 101,
+      "max_units": 200,
+      "rate_pkr_per_kwh": 20
+    },
+    {
+      "min_units": 201,
+      "max_units": 300,
+      "rate_pkr_per_kwh": 30
+    }
+  ],
+  "notes": "Only for UI and tests. Never use for real customer bill calculation."
+}
