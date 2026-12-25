@@ -46,7 +46,7 @@ In **Vercel Dashboard → Project Settings → Environment Variables**, add the 
 ## 4. Deploy to Vercel
 1. Push this repository (`Bijli-Buddy/`) to GitHub/GitLab/Bitbucket and import it in **Vercel** (Root Directory: `./`). `vercel.json` selects the **Other** framework preset and configures `public/` as the static output directory.
 2. `vercel.json` automatically:
-   - Serves static HTML/CSS/JS from `public/`.
+   - Serves static HTML/CSS/JS from `public/`; `src/server.js` exports the HTTP server for Vercel's Node.js runtime.
    - Deploys `api/**/*.js` as Vercel Node.js Serverless Functions with `fixtures/**` bundled.
    - Applies `Content-Security-Policy`, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, and `Referrer-Policy` headers.
 3. Click **Deploy**.

@@ -204,12 +204,14 @@ export function createAppServer({ projectRoot, config, db, verifyToken }) {
 }
 
 const currentFilePath = fileURLToPath(import.meta.url);
+const projectRoot = path.resolve(path.dirname(currentFilePath), '..');
+const config = initConfig(projectRoot);
+const server = createAppServer({ projectRoot, config });
 const isDirectRun = process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href;
 
+export default server;
+
 if (isDirectRun) {
-  const projectRoot = path.resolve(path.dirname(currentFilePath), '..');
-  const config = initConfig(projectRoot);
-  const server = createAppServer({ projectRoot, config });
   server.listen(config.port, () => {
     console.log(`Bijli Buddy local dev server listening on http://localhost:${config.port} (${config.nodeEnv})`);
   });
