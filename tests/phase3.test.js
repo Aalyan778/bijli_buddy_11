@@ -103,6 +103,12 @@ test('Phase 3 UI shell, onboarding views, assets, and research endpoint serve cl
     assert.ok(html.includes('id="view-privacy"'));
     assert.ok(html.includes('id="demoBanner"'));
     assert.ok(html.includes('never force your 13-digit KE account number'));
+    assert.ok(html.includes('name="description"'));
+    assert.ok(html.includes('property="og:description"'));
+
+    const faviconRes = await fetch(`${baseUrl}/favicon.svg`);
+    assert.equal(faviconRes.status, 200);
+    assert.ok(faviconRes.headers.get('content-type').includes('image/svg+xml'));
 
     const cssRes = await fetch(`${baseUrl}/css/styles.css`);
     assert.equal(cssRes.status, 200);
