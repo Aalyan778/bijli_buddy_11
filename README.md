@@ -6,7 +6,7 @@ Bijli Buddy is a household electricity intelligence and planning assistant (Kara
 
 ## Tech Stack
 - **Frontend:** Plain HTML, CSS, and Vanilla JavaScript (`public/`)
-- **Backend:** Vercel Node.js Serverless Functions (`api/`)
+- **Backend:** One Vercel Node.js Serverless Function (`api/[...path].js`) dispatches route handlers from `handlers/`
 - **Hosting:** Vercel
 - **Database:** Cloud Firestore
 - **Auth:** Firebase Authentication (ID token verification on backend)
