@@ -17,7 +17,7 @@ Bijli Buddy is a household electricity intelligence and planning assistant (Kara
 2. Optionally copy `.env.example` to `.env`.
 3. Start the local dev server (routes `/api/*` to the Vercel serverless handlers and serves `public/`):
    ```bash
-   npm start
+   npm run local
    ```
 4. Open `http://localhost:3000` in your browser.
 

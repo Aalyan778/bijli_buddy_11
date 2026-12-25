@@ -5,15 +5,10 @@ import { fileURLToPath } from 'node:url';
 import { loadConfig } from '../src/config/env.js';
 import { pkrToPaisa, formatPaisaAsPkr, whToKwh, scaledMultiplyDivide } from '../src/utils/scaledMath.js';
 import { loadVerifiedResearchFacts, toCamelCase } from '../src/utils/fixtures.js';
-import { createAppServer } from '../src/server.js';
-import defaultAppServer from '../src/server.js';
+import { createAppServer } from '../src/localServer.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const projectRoot = path.resolve(path.dirname(__filename), '..');
-
-test('Vercel server entrypoint exports an HTTP server', () => {
-  assert.equal(typeof defaultAppServer.listen, 'function');
-});
 
 test('env config forces demoMode=false in production', () => {
   const prodConfig = loadConfig({

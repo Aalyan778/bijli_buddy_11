@@ -7,7 +7,7 @@ import { verifyFirebaseIdToken } from '../src/auth/verifyFirebaseToken.js';
 import { readJsonBody } from '../src/utils/httpHelpers.js';
 import { ValidationError } from '../src/db/householdRepository.js';
 import { loadConfig } from '../src/config/env.js';
-import { createAppServer } from '../src/server.js';
+import { createAppServer } from '../src/localServer.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const projectRoot = path.resolve(path.dirname(__filename), '..');

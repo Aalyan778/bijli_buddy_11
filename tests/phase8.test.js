@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { loadConfig } from '../src/config/env.js';
 import { verifyFirebaseIdToken } from '../src/auth/verifyFirebaseToken.js';
 import { InMemoryFirestore } from '../src/db/inMemoryStore.js';
-import { createAppServer } from '../src/server.js';
+import { createAppServer } from '../src/localServer.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const projectRoot = path.resolve(path.dirname(__filename), '..');

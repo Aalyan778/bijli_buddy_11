@@ -3,9 +3,6 @@
   "framework": null,
   "outputDirectory": "public",
   "functions": {
-    "src/server.js": {
-      "includeFiles": "{public,fixtures}/**"
-    },
     "api/**/*.js": {
       "includeFiles": "fixtures/**"
     }
